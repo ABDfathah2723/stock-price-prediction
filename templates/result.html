@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <div class="topbar">
+        <h2>StockVision AI</h2>
+        <a href="/">New Prediction</a>
+    </div>
+
+    <div class="result-header">
+        <p>Prediction Result</p>
+        <h1>{{ stock }}</h1>
+    </div>
+
+    <div class="cards">
+        <div class="card green">
+            <p>Current Stock Price</p>
+            <h2>{{ current_price }}</h2>
+            <span>Last available date: {{ last_available_date }}</span>
+        </div>
+
+        <div class="card blue">
+            <p>Best Model</p>
+            <h2>{{ best_model }}</h2>
+            <span>Accuracy: {{ best_accuracy }}%</span>
+        </div>
+
+        <div class="card purple">
+            <p>Forecast Period</p>
+            <h2>7 Trading Days</h2>
+            <span>Weekends skipped automatically</span>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h2>Next 7 Trading Days Forecast</h2>
+
+        <table>
+            <tr>
+                <th>Day</th>
+                <th>Date</th>
+                <th>Predicted Price</th>
+            </tr>
+
+            {% for item in future_predictions %}
+            <tr>
+                <td>{{ item.day }}</td>
+                <td>{{ item.date }}</td>
+                <td>{{ item.price }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section-card">
+        <h2>Five Algorithm Performance</h2>
+
+        <table>
+            <tr>
+                <th>Algorithm</th>
+                <th>Accuracy (%)</th>
+                <th>MAE</th>
+                <th>RMSE</th>
+                <th>R² Score</th>
+            </tr>
+
+            {% for r in results %}
+            <tr>
+                <td>{{ r.model }}</td>
+                <td>{{ r.accuracy }}</td>
+                <td>{{ r.mae }}</td>
+                <td>{{ r.rmse }}</td>
+                <td>{{ r.r2 }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section-card">
+        <h2>Historical Price and Prediction Highlight</h2>
+        <img class="graph" src="{{ url_for('static', filename=history_graph) }}">
+    </div>
+
+</div>
+
+</body>
+</html>

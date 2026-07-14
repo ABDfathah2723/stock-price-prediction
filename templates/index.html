@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Market Prediction ML</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="hero">
+    <div class="nav">
+        <h2>StockVision 🤑</h2>
+        <span>ML Forecasting Dashboard</span>
+    </div>
+
+    <div class="hero-content">
+        <h1>Stock Market Price Prediction</h1>
+        <p>Search any stock, compare 5 ML algorithms, and forecast the next 7 trading days.</p>
+
+        <form action="/predict" method="post" class="search-card">
+            <label>Search Company / Stock Symbol</label>
+
+            <input type="text" id="stockSearch"
+                   placeholder="Search: Reliance, TCS, Apple, Nifty..."
+                   autocomplete="off" required>
+
+            <input type="hidden" name="stock" id="stockSymbol">
+
+            <div id="suggestions"></div>
+
+            <button type="submit">Predict Stock 🖤</button>
+        </form>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <div class="quick-tags">
+            <span onclick="quickStock('RELIANCE.NS')">RELIANCE</span>
+            <span onclick="quickStock('TCS.NS')">TCS</span>
+            <span onclick="quickStock('INFY.NS')">INFY</span>
+            <span onclick="quickStock('^NSEI')">NIFTY 50</span>
+            <span onclick="quickStock('^NSEBANK')">BANK NIFTY</span>
+            <span onclick="quickStock('AAPL')">APPLE</span>
+        </div>
+    </div>
+</div>
+
+<section class="features">
+    <div>
+        <h3>5 ML Models</h3>
+        <p>Linear Regression, Random Forest, SVR, Decision Tree, Gradient Boosting.</p>
+    </div>
+    <div>
+        <h3>Live Data</h3>
+        <p>Historical and latest available market data fetched using Yahoo Finance.</p>
+    </div>
+    <div>
+        <h3>7-Day Forecast</h3>
+        <p>Predicts next 7 trading days with weekends skipped automatically.</p>
+    </div>
+</section>
+
+<script>
+const searchBox = document.getElementById("stockSearch");
+const stockSymbol = document.getElementById("stockSymbol");
+const suggestions = document.getElementById("suggestions");
+
+function quickStock(symbol) {
+    stockSymbol.value = symbol;
+    searchBox.value = symbol;
+}
+
+searchBox.addEventListener("input", async function () {
+    let query = this.value;
+
+    if (query.length < 2) {
+        suggestions.innerHTML = "";
+        stockSymbol.value = "";
+        return;
+    }
+
+    const response = await fetch(`/search_stock?q=${query}`);
+    const data = await response.json();
+
+    suggestions.innerHTML = "";
+
+    data.forEach(stock => {
+        const div = document.createElement("div");
+        div.className = "suggestion-item";
+        div.innerHTML = `<b>${stock.symbol}</b><br><small>${stock.name}</small>`;
+
+        div.onclick = function () {
+            searchBox.value = `${stock.symbol} - ${stock.name}`;
+            stockSymbol.value = stock.symbol;
+            suggestions.innerHTML = "";
+        };
+
+        suggestions.appendChild(div);
+    });
+});
+</script>
+
+</body>
+</html>
